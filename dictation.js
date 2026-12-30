@@ -14,6 +14,14 @@
   let activeUiEl = null;
   let activeKey = '';
   let currentDayFilter = 'all';
+  let currentMode = 'full'; // 'full' | 'cloze'
+
+  const STOP_WORDS = new Set([
+    'a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'is', 'am', 'are', 'be',
+    'it', 'or', 'and', 'but', 'for', 'if', 'so', 'as', 'by', 'we', 'us', 'our',
+    'you', 'your', 'me', 'my', 'he', 'his', 'she', 'her', 'its', 'that', 'this',
+    'was', 'were', 'had', 'has', 'have', 'do', 'does', 'did', 'will', 'can', 'not'
+  ]);
 
   function getAudioCtx() {
     if (!audioCtx) {
@@ -328,22 +336,70 @@
     };
   }
 
-  function getDoneKey(dayId) {
-    return `vstep_dictation_done_${dayId}`;
+  function getDoneKey(dayId, mode = 'full') {
+    return mode === 'cloze' ? `vstep_cloze_done_${dayId}` : `vstep_dictation_done_${dayId}`;
   }
 
-  function loadDoneSet(dayId) {
+  function loadDoneSet(dayId, mode = 'full') {
     try {
-      return new Set(JSON.parse(localStorage.getItem(getDoneKey(dayId)) || '[]'));
+      return new Set(JSON.parse(localStorage.getItem(getDoneKey(dayId, mode)) || '[]'));
     } catch (e) {
       return new Set();
     }
   }
 
-  function saveDoneSet(dayId, set) {
+  function saveDoneSet(dayId, set, mode = 'full') {
     try {
-      localStorage.setItem(getDoneKey(dayId), JSON.stringify(Array.from(set)));
+      localStorage.setItem(getDoneKey(dayId, mode), JSON.stringify(Array.from(set)));
     } catch (e) {}
+  }
+
+  function normalizeBlank(str) {
+    let s = normalizeText(str).toLowerCase().replace(/[^a-z0-9%]+/g, '');
+    const map = { '30': 'thirty', '30%': 'thirty', '300': 'threehundred', '2': 'two' };
+    return map[s] || s;
+  }
+
+  // Build deterministic inline blank parts for a sentence (~35-40% content words, max 6)
+  function buildClozeParts(text) {
+    const rawTokens = text.split(/(\s+)/);
+    const candidates = [];
+    rawTokens.forEach((tok, ti) => {
+      if (!tok.trim()) return;
+      const m = tok.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’%-]+)([^A-Za-z0-9]*)$/);
+      if (!m) return;
+      const core = m[2];
+      const lower = core.replace(/[‘’]/g, "'").toLowerCase();
+      if (core.length >= 3 && !STOP_WORDS.has(lower)) {
+        candidates.push({ ti, pre: m[1], core, post: m[3] });
+      }
+    });
+    if (!candidates.length) {
+      rawTokens.forEach((tok, ti) => {
+        const m = tok.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’%-]+)([^A-Za-z0-9]*)$/);
+        if (m) candidates.push({ ti, pre: m[1], core: m[2], post: m[3] });
+      });
+    }
+    const targetCount = Math.min(6, Math.max(1, Math.round(candidates.length * 0.38)));
+    const blankSet = new Set();
+    if (targetCount >= candidates.length) {
+      candidates.forEach((c) => blankSet.add(c.ti));
+    } else {
+      for (let k = 0; k < targetCount; k++) {
+        const pick = Math.floor(((k + 0.5) * candidates.length) / targetCount);
+        blankSet.add(candidates[pick].ti);
+      }
+    }
+
+    const byTi = new Map(candidates.map((c) => [c.ti, c]));
+    let blankIdx = 0;
+    return rawTokens.map((tok, ti) => {
+      if (blankSet.has(ti)) {
+        const c = byTi.get(ti);
+        return { isBlank: true, idx: blankIdx++, pre: c.pre, answer: c.core, post: c.post };
+      }
+      return { isBlank: false, text: tok };
+    });
   }
 
   function renderDictationPanel(dayId, entry) {
@@ -353,8 +409,8 @@
     const quizContainer = document.getElementById('quiz-container');
     if (!quizContainer) return;
 
-    const doneSet = loadDoneSet(dayId);
     const qIds = Array.from(new Set(entry.sentences.map((s) => s.qId)));
+    const getDoneSet = () => loadDoneSet(dayId, currentMode);
 
     const rootEl = document.createElement('section');
     rootEl.id = 'dictation-panel-root';
@@ -362,12 +418,20 @@
     rootEl.innerHTML = `
       <button type="button" class="btn-dictation-toggle" id="btn-dictation-toggle" aria-expanded="false">
         <i class="fa-solid fa-keyboard"></i>
-        <span>Nghe chép chính tả DAY ${String(dayId).padStart(2, '0')} (${entry.sentences.length} câu đã đồng bộ)</span>
-        <span class="dict-progress-pill" id="dict-progress-pill">${doneSet.size}/${entry.sentences.length}</span>
+        <span>Nghe chép chính tả & Điền chỗ trống DAY ${String(dayId).padStart(2, '0')} (${entry.sentences.length} câu)</span>
+        <span class="dict-progress-pill" id="dict-progress-pill">${getDoneSet().size}/${entry.sentences.length}</span>
       </button>
       <div class="dictation-body hidden" id="dictation-body">
         <div class="dictation-hint-bar">
           Nghe từng câu gốc từ <strong>${escapeHtml(entry.audioSrc)}</strong> (khớp 0.01s, không cắt file). Nhấn <strong>Enter</strong> để kiểm tra nhanh.
+        </div>
+        <div class="dictation-mode-switch" id="dictation-mode-switch">
+          <button type="button" class="dict-mode-btn ${currentMode === 'full' ? 'active' : ''}" data-mode="full">
+            <i class="fa-solid fa-pen"></i> Chép cả câu
+          </button>
+          <button type="button" class="dict-mode-btn ${currentMode === 'cloze' ? 'active' : ''}" data-mode="cloze">
+            <i class="fa-solid fa-highlighter"></i> Điền chỗ trống
+          </button>
         </div>
         <div class="dictation-tabs" id="dictation-tabs">
           <button type="button" class="dict-tab ${currentDayFilter === 'all' ? 'active' : ''}" data-q="all">Tất cả</button>
@@ -385,39 +449,52 @@
     const pillEl = rootEl.querySelector('#dict-progress-pill');
 
     function updatePill() {
-      pillEl.textContent = `${doneSet.size}/${entry.sentences.length}`;
+      pillEl.textContent = `${getDoneSet().size}/${entry.sentences.length}`;
     }
 
     function renderList() {
+      const doneSet = getDoneSet();
+      updatePill();
       const items = entry.sentences
         .map((s, idx) => ({ s, idx }))
         .filter(({ s }) => currentDayFilter === 'all' || String(s.qId) === String(currentDayFilter));
 
-      listEl.innerHTML = items.map(({ s, idx }) => `
-        <div class="dict-card ${doneSet.has(idx) ? 'is-done' : ''}" data-idx="${idx}">
-          <div class="dict-card-top">
-            <span class="dict-num">Câu ${idx + 1} · Q${s.qId}</span>
-            <span class="dict-time">${formatMMSS(s.start)} – ${formatMMSS(s.end)}</span>
-            ${s.extra ? '<span class="dict-extra-badge" title="Câu có trong file MP3 nhưng bản rút gọn cũ chưa liệt kê">Audio+</span>' : ''}
-            <button type="button" class="dict-play-btn" data-audio="${escapeHtml(entry.audioSrc)}" data-start="${s.start}" data-end="${s.end}">
-              <i class="fa-solid fa-play"></i> <span class="dict-play-label">Nghe câu</span>
-            </button>
+      listEl.innerHTML = items.map(({ s, idx }) => {
+        let inputBlock = '<textarea class="dict-input" rows="2" placeholder="Gõ lại những gì bạn nghe được..." spellcheck="false"></textarea>';
+        if (currentMode === 'cloze') {
+          const parts = buildClozeParts(s.text);
+          const inner = parts.map((p) => {
+            if (!p.isBlank) return escapeHtml(p.text);
+            const size = Math.min(18, Math.max(4, p.answer.length + 1));
+            return `${escapeHtml(p.pre)}<input type="text" class="cloze-input" data-bidx="${p.idx}" data-ans="${escapeHtml(p.answer)}" size="${size}" autocomplete="off" spellcheck="false">${escapeHtml(p.post)}`;
+          }).join('');
+          inputBlock = `<div class="cloze-line">${inner}</div>`;
+        }
+        return `
+          <div class="dict-card ${doneSet.has(idx) ? 'is-done' : ''}" data-idx="${idx}">
+            <div class="dict-card-top">
+              <span class="dict-num">Câu ${idx + 1} · Q${s.qId}</span>
+              <span class="dict-time">${formatMMSS(s.start)} – ${formatMMSS(s.end)}</span>
+              ${s.extra ? '<span class="dict-extra-badge" title="Câu có trong file MP3 nhưng bản rút gọn cũ chưa liệt kê">Audio+</span>' : ''}
+              <button type="button" class="dict-play-btn" data-audio="${escapeHtml(entry.audioSrc)}" data-start="${s.start}" data-end="${s.end}">
+                <i class="fa-solid fa-play"></i> <span class="dict-play-label">Nghe câu</span>
+              </button>
+            </div>
+            ${inputBlock}
+            <div class="dict-actions">
+              <button type="button" class="dict-btn dict-btn-check">Kiểm tra</button>
+              <button type="button" class="dict-btn dict-btn-hint">Gợi ý</button>
+              <button type="button" class="dict-btn dict-btn-reveal">Hiện đáp án</button>
+            </div>
+            <div class="dict-feedback hidden"></div>
           </div>
-          <textarea class="dict-input" rows="2" placeholder="Gõ lại những gì bạn nghe được..." spellcheck="false"></textarea>
-          <div class="dict-actions">
-            <button type="button" class="dict-btn dict-btn-check">Kiểm tra</button>
-            <button type="button" class="dict-btn dict-btn-hint">Gợi ý</button>
-            <button type="button" class="dict-btn dict-btn-reveal">Hiện đáp án</button>
-          </div>
-          <div class="dict-feedback hidden"></div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       listEl.querySelectorAll('.dict-card').forEach((card) => {
         const idx = parseInt(card.dataset.idx, 10);
         const sent = entry.sentences[idx];
         const playBtn = card.querySelector('.dict-play-btn');
-        const input = card.querySelector('.dict-input');
         const feedback = card.querySelector('.dict-feedback');
         let hintStep = 0;
 
@@ -425,6 +502,63 @@
           playSegment(entry.audioSrc, sent.start, sent.end, playBtn);
         });
 
+        if (currentMode === 'cloze') {
+          const blanks = Array.from(card.querySelectorAll('.cloze-input'));
+          const checkCloze = () => {
+            let correct = 0;
+            blanks.forEach((inp) => {
+              const ok = normalizeBlank(inp.value) === normalizeBlank(inp.dataset.ans);
+              inp.classList.toggle('is-ok', ok);
+              inp.classList.toggle('is-wrong', !ok);
+              if (ok) correct++;
+            });
+            const allOk = correct === blanks.length;
+            feedback.className = `dict-feedback ${allOk ? 'is-ok' : 'is-diff'}`;
+            feedback.innerHTML = `<div class="dict-score">${allOk ? `Chính xác ${correct}/${blanks.length} ô!` : `Đúng ${correct}/${blanks.length} ô — sửa các ô viền đỏ rồi kiểm tra lại nhé.`}</div>`;
+            if (allOk) {
+              const set = getDoneSet();
+              set.add(idx);
+              saveDoneSet(dayId, set, 'cloze');
+              card.classList.add('is-done');
+              updatePill();
+            }
+          };
+
+          card.querySelector('.dict-btn-check').addEventListener('click', checkCloze);
+          blanks.forEach((inp, bi) => {
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (bi < blanks.length - 1 && !inp.value.trim()) blanks[bi + 1].focus();
+                else checkCloze();
+              }
+            });
+          });
+
+          card.querySelector('.dict-btn-hint').addEventListener('click', () => {
+            const target = blanks.find((inp) => normalizeBlank(inp.value) !== normalizeBlank(inp.dataset.ans));
+            if (!target) return;
+            const ans = target.dataset.ans;
+            const showLen = Math.min(ans.length, Math.max(2, Math.ceil(ans.length / 2)));
+            target.placeholder = ans.slice(0, showLen) + (showLen < ans.length ? '...' : '');
+            target.focus();
+            feedback.className = 'dict-feedback is-hint';
+            feedback.textContent = `Gợi ý ô tiếp theo: bắt đầu bằng "${ans.slice(0, showLen)}" (${ans.length} ký tự).`;
+          });
+
+          card.querySelector('.dict-btn-reveal').addEventListener('click', () => {
+            blanks.forEach((inp) => {
+              inp.value = inp.dataset.ans;
+              inp.classList.remove('is-wrong');
+              inp.classList.add('is-ok');
+            });
+            feedback.className = 'dict-feedback is-answer';
+            feedback.innerHTML = `<strong>Đáp án:</strong> ${escapeHtml(sent.text)}`;
+          });
+          return;
+        }
+
+        const input = card.querySelector('.dict-input');
         const runCheck = () => {
           const val = input.value.trim();
           if (!val) {
@@ -441,8 +575,9 @@
           feedback.className = `dict-feedback ${res.exact ? 'is-ok' : 'is-diff'}`;
           feedback.innerHTML = `<div class="dict-score">${res.exact ? 'Chính xác 100%!' : `Đúng ${res.correct}/${res.total} từ (${res.accuracy}%)`}</div><div class="dict-diff">${diffHtml}</div>`;
           if (res.exact) {
-            doneSet.add(idx);
-            saveDoneSet(dayId, doneSet);
+            const set = getDoneSet();
+            set.add(idx);
+            saveDoneSet(dayId, set, 'full');
             card.classList.add('is-done');
             updatePill();
           }
@@ -482,6 +617,16 @@
       }
     });
 
+    rootEl.querySelectorAll('.dict-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (currentMode === btn.dataset.mode) return;
+        rootEl.querySelectorAll('.dict-mode-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        renderList();
+      });
+    });
+
     rootEl.querySelectorAll('.dict-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         rootEl.querySelectorAll('.dict-tab').forEach((t) => t.classList.remove('active'));
@@ -510,6 +655,8 @@
     playSegment,
     stop: stopPlayback,
     checkText,
+    buildClozeParts,
+    normalizeBlank,
     wrapTranscriptHtml,
     findFallbackAudio
   };

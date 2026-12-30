@@ -280,3 +280,84 @@ body.dark-mode .dw-ok {
     text-decoration: line-through;
     padding: 0 3px;
 }
+
+/* Mode switcher & Fill-in-the-blank (cloze) */
+.dictation-mode-switch {
+    display: inline-flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(99, 102, 241, 0.08);
+    margin-bottom: 12px;
+}
+
+.dict-mode-btn {
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dict-mode-btn.active {
+    background: #4f46e5;
+    color: #fff;
+}
+
+.cloze-line {
+    font-size: 0.96rem;
+    line-height: 2.1;
+    color: var(--text-main);
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+}
+
+.cloze-input {
+    display: inline-block;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-main);
+    background: rgba(99, 102, 241, 0.06);
+    border: none;
+    border-bottom: 2px solid #6366f1;
+    border-radius: 4px 4px 0 0;
+    padding: 1px 6px;
+    margin: 0 2px;
+    text-align: center;
+    outline: none;
+    max-width: 100%;
+}
+
+.cloze-input:focus {
+    background: rgba(99, 102, 241, 0.14);
+}
+
+.cloze-input.is-ok {
+    border-bottom-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+}
+
+body.dark-mode .cloze-input.is-ok {
+    color: #6ee7b7;
+}
+
+.cloze-input.is-wrong {
+    border-bottom-color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+}
+
+body.dark-mode .cloze-input.is-wrong {
+    color: #fca5a5;
+}
