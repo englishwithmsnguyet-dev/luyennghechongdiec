@@ -451,8 +451,8 @@ body.dark-mode .day-item.completed {
 
 /* --- MAIN CONTENT: Tight, above-the-fold layout --- */
 .container {
-    max-width: 900px;
-    padding: 20px 26px 60px;
+    max-width: 1080px;
+    padding: 20px 28px 60px;
 }
 
 .app-header {
@@ -559,8 +559,14 @@ body.dark-mode .audio-warning strong {
 }
 
 .listening-studio-card .exercise-timer-bar {
-    margin: 0;
+    margin: 0 auto !important;
+    width: 100%;
+    max-width: 100%;
     justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 0 !important;
 }
 
 .listening-studio-card .audio-container {
