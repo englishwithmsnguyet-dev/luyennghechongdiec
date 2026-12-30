@@ -49,11 +49,11 @@ html {
     font-size: 16.5px;
 }
 
-body, button, input, textarea, select {
+body, p, div, span, li, a, label, strong, em, small, button, input, textarea, select {
     font-family: "Roboto Serif", Georgia, serif;
 }
 
-h1, h2, h3, .sidebar-brand-text h2, .study-mode-tab {
+h1, h2, h3, .sidebar-brand-text h2, .study-mode-tab, .study-mode-tab > span {
     font-family: "Lora", Georgia, serif;
 }
 
