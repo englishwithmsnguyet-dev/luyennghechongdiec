@@ -951,3 +951,137 @@ body.dark-mode .study-tab-badge {
         font-size: 0.95rem;
     }
 }
+
+/* --- Miss Nguyet Brand Signature (sidebar avatar, footer, result modal) --- */
+.sidebar-brand-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sidebar-avatar-ring {
+    width: 40px;
+    height: 40px;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--grad-primary);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(127, 134, 223, 0.28);
+}
+
+.sidebar-avatar-ring img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    display: block;
+}
+
+body.dark-mode .sidebar-avatar-ring img {
+    border-color: var(--bg-card);
+}
+
+.sidebar-signature-footer {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.72);
+    text-align: center;
+}
+
+body.dark-mode .sidebar-signature-footer {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.sidebar-signature-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--indigo);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.sidebar-signature-footer a:hover {
+    color: var(--rose);
+}
+
+.sidebar-signature-footer i {
+    color: #1877f2;
+    font-size: 0.9rem;
+}
+
+body.dark-mode .sidebar-signature-footer a {
+    color: #c5c4fa;
+}
+
+.app-footer {
+    margin-top: 36px;
+    padding: 18px 14px 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: "Lora", Georgia, serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--indigo);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 12px rgba(70, 72, 201, 0.07);
+}
+
+.footer-brand i {
+    color: #1877f2;
+}
+
+.footer-brand:hover {
+    color: var(--rose);
+    border-color: #f3c4ce;
+}
+
+body.dark-mode .footer-brand {
+    background: rgba(255, 255, 255, 0.06);
+    color: #c5c4fa;
+}
+
+.footer-love {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+.result-signature {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    font-size: 0.76rem;
+    font-style: italic;
+    color: rgba(243, 196, 206, 0.9);
+    letter-spacing: 0.2px;
+}
+
+@media (max-width: 800px) {
+    .sidebar-signature-footer {
+        display: none;
+    }
+}
