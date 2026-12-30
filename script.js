@@ -1496,6 +1496,7 @@ const CLASS_STUDENTS = {
         'Hứa Đình Nghi',
         'Võ Thị Bảo Ngọc',
         'Lê Tiến Phát',
+        'Trần Hoàng Thông',
         'Nguyễn Kim Tiền',
         'Lê Thị Bảo Trân',
         'Võ Thị Diễm Trinh',
