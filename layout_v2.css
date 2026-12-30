@@ -1,0 +1,348 @@
+/* ==========================================================================
+   LAYOUT V2: Cleaner, scientific hierarchy so students reach features fast
+   Loaded after style.css — keeps all existing IDs/JS untouched.
+   ========================================================================== */
+
+:root {
+    --sidebar-width: 264px;
+}
+
+/* --- SIDEBAR: Brand -> Progress -> Quick Actions -> Days --- */
+.sidebar {
+    background: var(--bg-card);
+    box-shadow: 2px 0 18px rgba(15, 23, 42, 0.04);
+}
+
+.sidebar-header {
+    padding: 16px 14px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sidebar-brand-text h2 {
+    font-size: 1.08rem;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    margin: 0;
+    line-height: 1.15;
+}
+
+.sidebar-brand-text p {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    margin: 2px 0 0;
+    color: var(--text-muted);
+}
+
+.sidebar-header .theme-toggle-btn {
+    position: static;
+    margin: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.sidebar-header .progress-container {
+    margin: 0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(99, 102, 241, 0.06);
+    border: 1px solid rgba(99, 102, 241, 0.14);
+}
+
+.sidebar-header .btn-history-sidebar {
+    margin-top: 0;
+    padding: 9px 10px;
+    font-size: 0.76rem;
+    border-radius: 10px;
+}
+
+.sidebar-quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.sidebar-quick-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.sidebar-quick-btn:hover {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.08);
+    transform: translateY(-1px);
+}
+
+.sidebar-section-label {
+    padding: 10px 16px 4px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.day-list {
+    padding: 6px 12px 24px;
+    gap: 6px;
+}
+
+.day-item {
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    border-radius: 10px;
+}
+
+/* Hide duplicated Garden/Home items inside day-list since they live cleanly in Quick Actions */
+#sidebar-nav-garden,
+.day-list > .day-item:nth-child(2) {
+    display: none;
+}
+
+/* --- MAIN CONTENT: Tight, above-the-fold layout --- */
+.container {
+    max-width: 880px;
+    padding: 20px 24px 60px;
+}
+
+.app-header {
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+.header-badges-wrap {
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.header-badges-wrap .badge {
+    margin-bottom: 0;
+    font-size: 0.72rem;
+    padding: 5px 12px;
+    border-width: 1.5px;
+}
+
+/* On desktop sidebar already shows Lịch sử làm bài prominently */
+@media (min-width: 801px) {
+    .btn-history-header {
+        display: none !important;
+    }
+    .header-badges-wrap {
+        justify-content: flex-start;
+    }
+}
+
+.title-wrapper {
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.mascot-img {
+    width: 44px;
+    border-radius: 10px;
+    animation: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.08));
+}
+
+.app-header h1 {
+    font-size: 1.65rem;
+    margin: 0 4px;
+    letter-spacing: -0.4px;
+}
+
+.app-header p.subtitle {
+    font-size: 0.92rem;
+    margin-bottom: 12px;
+}
+
+.audio-warning {
+    padding: 9px 14px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    border-radius: 10px;
+    border-left-width: 3.5px;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+/* --- Unified Listening Studio Card (Timer + Audio) --- */
+.listening-studio-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.listening-studio-card .exercise-timer-bar {
+    margin: 0;
+    justify-content: center;
+}
+
+.listening-studio-card .audio-container {
+    margin: 0;
+}
+
+.listening-studio-card audio {
+    width: 100%;
+    height: 40px;
+    display: block;
+}
+
+/* Hide empty studio card on Home / Garden views */
+.listening-studio-card:has(.exercise-timer-bar.hidden):has(.audio-container:empty) {
+    display: none;
+}
+
+/* --- 3-Tab Study Workspace Bar (Quiz / Dictation / Cloze) --- */
+.study-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 18px 0;
+    padding: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.study-mode-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    text-align: center;
+}
+
+.study-mode-tab:hover {
+    color: var(--text-main);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.study-mode-tab.active {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+}
+
+.study-tab-badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+}
+
+.study-mode-tab.active .study-tab-badge {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+}
+
+body.dark-mode .study-tab-badge {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Mode visibility: keep quiz state intact while hiding non-active view */
+#quiz-container[data-study-mode="quiz"] #dictation-body {
+    display: none !important;
+}
+
+#quiz-container[data-study-mode="dictation"] > .question-card,
+#quiz-container[data-study-mode="dictation"] > .unified-actions,
+#quiz-container[data-study-mode="dictation"] > .full-transcript-section,
+#quiz-container[data-study-mode="cloze"] > .question-card,
+#quiz-container[data-study-mode="cloze"] > .unified-actions,
+#quiz-container[data-study-mode="cloze"] > .full-transcript-section {
+    display: none !important;
+}
+
+/* --- Mobile Responsiveness --- */
+@media (max-width: 800px) {
+    .container {
+        padding: 14px 14px 50px;
+    }
+
+    .sidebar-header {
+        padding: 12px 14px 10px;
+        gap: 8px;
+    }
+
+    .sidebar-section-label {
+        padding: 8px 14px 2px;
+    }
+
+    .day-list {
+        padding: 6px 12px 10px;
+        gap: 6px;
+    }
+
+    .mascot-img {
+        width: 34px;
+    }
+
+    .app-header h1 {
+        font-size: 1.32rem;
+    }
+
+    .study-mode-tabs {
+        gap: 5px;
+        padding: 5px;
+    }
+
+    .study-mode-tab {
+        flex-direction: column;
+        gap: 3px;
+        padding: 8px 4px;
+        font-size: 0.74rem;
+    }
+
+    .study-mode-tab i {
+        font-size: 0.95rem;
+    }
+}

@@ -14,7 +14,7 @@
   let activeUiEl = null;
   let activeKey = '';
   let currentDayFilter = 'all';
-  let currentMode = 'full'; // 'full' | 'cloze'
+  let currentMode = 'quiz'; // 'quiz' | 'dictation' | 'cloze'
 
   const STOP_WORDS = new Set([
     'a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'is', 'am', 'are', 'be',
@@ -410,28 +410,33 @@
     if (!quizContainer) return;
 
     const qIds = Array.from(new Set(entry.sentences.map((s) => s.qId)));
-    const getDoneSet = () => loadDoneSet(dayId, currentMode);
+    const getDoneSet = (mode = currentMode === 'cloze' ? 'cloze' : 'full') => loadDoneSet(dayId, mode);
+
+    quizContainer.dataset.studyMode = currentMode;
 
     const rootEl = document.createElement('section');
     rootEl.id = 'dictation-panel-root';
     rootEl.className = 'dictation-panel-root';
     rootEl.innerHTML = `
-      <button type="button" class="btn-dictation-toggle" id="btn-dictation-toggle" aria-expanded="false">
-        <i class="fa-solid fa-keyboard"></i>
-        <span>Nghe chép chính tả & Điền chỗ trống DAY ${String(dayId).padStart(2, '0')} (${entry.sentences.length} câu)</span>
-        <span class="dict-progress-pill" id="dict-progress-pill">${getDoneSet().size}/${entry.sentences.length}</span>
-      </button>
-      <div class="dictation-body hidden" id="dictation-body">
+      <div class="study-mode-tabs" role="tablist" aria-label="Chọn chế độ luyện nghe">
+        <button type="button" class="study-mode-tab ${currentMode === 'quiz' ? 'active' : ''}" data-study-tab="quiz" role="tab">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Làm bài nghe</span>
+        </button>
+        <button type="button" class="study-mode-tab ${currentMode === 'dictation' ? 'active' : ''}" data-study-tab="dictation" role="tab">
+          <i class="fa-solid fa-keyboard"></i>
+          <span>Chép chính tả</span>
+          <span class="study-tab-badge" id="tab-badge-dict">${getDoneSet('full').size}/${entry.sentences.length}</span>
+        </button>
+        <button type="button" class="study-mode-tab ${currentMode === 'cloze' ? 'active' : ''}" data-study-tab="cloze" role="tab">
+          <i class="fa-solid fa-highlighter"></i>
+          <span>Điền chỗ trống</span>
+          <span class="study-tab-badge" id="tab-badge-cloze">${getDoneSet('cloze').size}/${entry.sentences.length}</span>
+        </button>
+      </div>
+      <div class="dictation-body" id="dictation-body">
         <div class="dictation-hint-bar">
           Nghe từng câu gốc từ <strong>${escapeHtml(entry.audioSrc)}</strong> (khớp 0.01s, không cắt file). Nhấn <strong>Enter</strong> để kiểm tra nhanh.
-        </div>
-        <div class="dictation-mode-switch" id="dictation-mode-switch">
-          <button type="button" class="dict-mode-btn ${currentMode === 'full' ? 'active' : ''}" data-mode="full">
-            <i class="fa-solid fa-pen"></i> Chép cả câu
-          </button>
-          <button type="button" class="dict-mode-btn ${currentMode === 'cloze' ? 'active' : ''}" data-mode="cloze">
-            <i class="fa-solid fa-highlighter"></i> Điền chỗ trống
-          </button>
         </div>
         <div class="dictation-tabs" id="dictation-tabs">
           <button type="button" class="dict-tab ${currentDayFilter === 'all' ? 'active' : ''}" data-q="all">Tất cả</button>
@@ -443,13 +448,13 @@
 
     quizContainer.insertBefore(rootEl, quizContainer.firstChild);
 
-    const bodyEl = rootEl.querySelector('#dictation-body');
-    const toggleBtn = rootEl.querySelector('#btn-dictation-toggle');
     const listEl = rootEl.querySelector('#dictation-list');
-    const pillEl = rootEl.querySelector('#dict-progress-pill');
+    const dictBadge = rootEl.querySelector('#tab-badge-dict');
+    const clozeBadge = rootEl.querySelector('#tab-badge-cloze');
 
     function updatePill() {
-      pillEl.textContent = `${getDoneSet().size}/${entry.sentences.length}`;
+      if (dictBadge) dictBadge.textContent = `${getDoneSet('full').size}/${entry.sentences.length}`;
+      if (clozeBadge) clozeBadge.textContent = `${getDoneSet('cloze').size}/${entry.sentences.length}`;
     }
 
     function renderList() {
@@ -605,27 +610,26 @@
       });
     }
 
-    toggleBtn.addEventListener('click', () => {
-      const opening = bodyEl.classList.contains('hidden');
-      bodyEl.classList.toggle('hidden', !opening);
-      toggleBtn.setAttribute('aria-expanded', String(opening));
-      if (opening) {
-        predecodeAudio(entry.audioSrc);
-        renderList();
-      } else {
-        stopPlayback();
-      }
-    });
-
-    rootEl.querySelectorAll('.dict-mode-btn').forEach((btn) => {
+    rootEl.querySelectorAll('.study-mode-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (currentMode === btn.dataset.mode) return;
-        rootEl.querySelectorAll('.dict-mode-btn').forEach((b) => b.classList.remove('active'));
+        const nextMode = btn.dataset.studyTab;
+        if (currentMode === nextMode) return;
+        stopPlayback();
+        currentMode = nextMode;
+        quizContainer.dataset.studyMode = nextMode;
+        rootEl.querySelectorAll('.study-mode-tab').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        currentMode = btn.dataset.mode;
-        renderList();
+        if (nextMode !== 'quiz') {
+          predecodeAudio(entry.audioSrc);
+          renderList();
+        }
       });
     });
+
+    if (currentMode !== 'quiz') {
+      predecodeAudio(entry.audioSrc);
+      renderList();
+    }
 
     rootEl.querySelectorAll('.dict-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -642,10 +646,14 @@
     const existing = document.getElementById('dictation-panel-root');
     if (existing) existing.remove();
 
+    const quizContainer = document.getElementById('quiz-container');
+    if (quizContainer) delete quizContainer.dataset.studyMode;
+
     const data = root.DICTATION_DATA && root.DICTATION_DATA[String(dayId)];
     if (!data) return;
 
     currentDayFilter = 'all';
+    currentMode = 'quiz';
     enhanceExplanationTranscripts(String(dayId), data);
     renderDictationPanel(String(dayId), data);
   }
