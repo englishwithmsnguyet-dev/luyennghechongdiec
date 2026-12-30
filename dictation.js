@@ -360,27 +360,68 @@
     return map[s] || s;
   }
 
-  // Build deterministic inline blank parts for a sentence (~35-40% content words, max 6)
+  const COMMON_CAP_WORDS = new Set([
+    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+    'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+    'september', 'october', 'november', 'december',
+    'english', 'spanish', 'french', 'german', 'chinese', 'japanese', 'korean',
+    'mandarin', 'vietnamese', 'american', 'british', 'french', 'european', 'asian'
+  ]);
+
+  function isLikelyProperNoun(core, wordIdx, prevWord, isSpelled) {
+    if (isSpelled) return false;
+    const clean = core.replace(/[‘’]/g, "'");
+    const base = clean.replace(/'s$/i, '');
+    const lower = base.toLowerCase();
+    if (COMMON_CAP_WORDS.has(lower)) return false;
+    // Skip title-followed names (Mr. Dario, Ms. Lee, etc.)
+    if (prevWord && /^(mr|ms|mrs|dr|prof|st)\.?$/i.test(prevWord)) return true;
+    // Skip codes/acronyms like SW20, VIP unless spelled out
+    if (/[A-Z]{2,}|[A-Za-z]\d|\d[A-Za-z]/.test(base)) return true;
+    // Skip mid-sentence capitalized proper names (Leroy's, Bailey's, Laxton, Saleisha...)
+    if (wordIdx > 0 && /^[A-Z]/.test(base)) return true;
+    // Skip possessive proper nouns even at sentence start
+    if (/'s$/i.test(clean) && /^[A-Z]/.test(base)) return true;
+    return false;
+  }
+
+  // Build deterministic inline blank parts for a sentence (~35-40% content words, max 6, no proper nouns unless spelled)
   function buildClozeParts(text) {
     const rawTokens = text.split(/(\s+)/);
+    const hasSpelledLetters = /\b[A-Za-z](?:\s*-\s*[A-Za-z]){2,}\b/.test(text) || /\bspelled?\b/i.test(text);
     const candidates = [];
+    let wordIdx = 0;
+    let prevWord = '';
     rawTokens.forEach((tok, ti) => {
       if (!tok.trim()) return;
       const m = tok.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’%-]+)([^A-Za-z0-9]*)$/);
+      const thisIdx = wordIdx++;
+      const prev = prevWord;
+      prevWord = tok.trim();
       if (!m) return;
       const core = m[2];
       const lower = core.replace(/[‘’]/g, "'").toLowerCase();
-      if (core.length >= 3 && !STOP_WORDS.has(lower)) {
-        candidates.push({ ti, pre: m[1], core, post: m[3] });
-      }
+      if (core.length < 3 || STOP_WORDS.has(lower)) return;
+      if (isLikelyProperNoun(core, thisIdx, prev, hasSpelledLetters)) return;
+      candidates.push({ ti, pre: m[1], core, post: m[3] });
     });
     if (!candidates.length) {
+      wordIdx = 0;
+      prevWord = '';
       rawTokens.forEach((tok, ti) => {
+        if (!tok.trim()) return;
         const m = tok.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’%-]+)([^A-Za-z0-9]*)$/);
-        if (m) candidates.push({ ti, pre: m[1], core: m[2], post: m[3] });
+        const thisIdx = wordIdx++;
+        const prev = prevWord;
+        prevWord = tok.trim();
+        if (!m) return;
+        if (isLikelyProperNoun(m[2], thisIdx, prev, hasSpelledLetters)) return;
+        candidates.push({ ti, pre: m[1], core: m[2], post: m[3] });
       });
     }
-    const targetCount = Math.min(6, Math.max(1, Math.round(candidates.length * 0.38)));
+    const targetCount = candidates.length
+      ? Math.min(6, Math.max(1, Math.round(candidates.length * 0.38)))
+      : 0;
     const blankSet = new Set();
     if (targetCount >= candidates.length) {
       candidates.forEach((c) => blankSet.add(c.ti));
