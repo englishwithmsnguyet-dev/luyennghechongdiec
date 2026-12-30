@@ -1136,3 +1136,102 @@ body.dark-mode .footer-brand {
         display: none;
     }
 }
+
+/* --- Home Page (TRANG CHỦ): Balanced 2x2 symmetric grid & pastel harmony --- */
+.home-page-content .hero-banner {
+    padding: 32px 28px !important;
+    margin-bottom: 24px !important;
+    border-radius: 22px !important;
+    background: linear-gradient(135deg, rgba(253, 238, 243, 0.9), rgba(240, 239, 252, 0.9)) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: var(--shadow-card);
+}
+
+body.dark-mode .home-page-content .hero-banner {
+    background: linear-gradient(135deg, rgba(223, 127, 160, 0.14), rgba(139, 137, 230, 0.14)) !important;
+}
+
+.home-page-content .hero-banner h2 {
+    font-size: 1.9rem !important;
+    color: var(--indigo) !important;
+    letter-spacing: -0.3px !important;
+    margin-bottom: 10px !important;
+}
+
+body.dark-mode .home-page-content .hero-banner h2 {
+    color: #c5c4fa !important;
+}
+
+.home-page-content .hero-banner p {
+    font-size: 1rem !important;
+    max-width: 640px !important;
+}
+
+.home-page-content .home-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    margin-bottom: 28px !important;
+    align-items: stretch;
+}
+
+.home-page-content .home-card {
+    padding: 26px 28px !important;
+    border-radius: 22px !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: var(--shadow-card) !important;
+    display: flex;
+    flex-direction: column;
+}
+
+.home-page-content .home-card h3 {
+    font-family: "Lora", Georgia, serif !important;
+    font-size: 1.24rem !important;
+    margin-bottom: 14px !important;
+}
+
+.home-page-content .home-card-icon {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+    margin-bottom: 16px !important;
+}
+
+.home-page-content .home-list li {
+    font-size: 0.96rem !important;
+    line-height: 1.62 !important;
+    margin-bottom: 12px !important;
+}
+
+.home-page-content .home-card > div:last-child {
+    margin-top: auto;
+}
+
+.home-page-content .final-banner {
+    background: var(--grad-primary) !important;
+    padding: 36px 28px !important;
+    border-radius: 22px !important;
+    box-shadow: 0 14px 36px rgba(127, 134, 223, 0.3) !important;
+}
+
+.home-page-content .final-banner h3 {
+    font-family: "Lora", Georgia, serif !important;
+    margin-bottom: 14px !important;
+}
+
+.home-page-content .final-box {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    padding: 20px 26px !important;
+    margin-top: 18px !important;
+}
+
+@media (max-width: 760px) {
+    .home-page-content .home-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+    .home-page-content .home-card {
+        padding: 20px !important;
+    }
+}
