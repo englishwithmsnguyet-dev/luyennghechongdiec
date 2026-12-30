@@ -476,9 +476,6 @@
         </button>
       </div>
       <div class="dictation-body" id="dictation-body">
-        <div class="dictation-hint-bar">
-          Nghe từng câu gốc từ <strong>${escapeHtml(entry.audioSrc)}</strong> (khớp 0.01s, không cắt file). Nhấn <strong>Enter</strong> để kiểm tra nhanh.
-        </div>
         <div class="dictation-tabs" id="dictation-tabs">
           <button type="button" class="dict-tab ${currentDayFilter === 'all' ? 'active' : ''}" data-q="all">Tất cả</button>
           ${qIds.map((qId) => `<button type="button" class="dict-tab ${String(currentDayFilter) === String(qId) ? 'active' : ''}" data-q="${qId}">Q${qId}</button>`).join('')}
