@@ -348,12 +348,12 @@ body.dark-mode .sidebar-header .btn-teacher-streak-sidebar {
     flex-shrink: 0;
 }
 
-/* Scrollable 2-column DAY grid */
+/* Scrollable 3-column DAY grid (21 days = 7 perfectly even rows, zero orphan) */
 .day-list {
-    padding: 2px 14px 28px;
+    padding: 6px 14px 20px;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
     align-content: start;
     overflow-y: auto;
     flex: 1;
@@ -372,18 +372,20 @@ body.dark-mode .sidebar-header .btn-teacher-streak-sidebar {
 }
 
 .day-item {
-    padding: 9px 10px;
-    font-size: 0.8rem;
-    font-weight: 700;
+    position: relative;
+    padding: 10px 4px;
+    font-size: 0.72rem;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     border-radius: 11px;
     color: var(--text-main);
     background: #f7f8fc;
     border: 1px solid var(--border);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    text-align: left;
+    justify-content: center;
+    text-align: center;
     transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
 }
 
@@ -417,16 +419,20 @@ body.dark-mode .day-item.completed {
 
 .day-item.completed::after {
     content: '✓';
+    position: absolute;
+    top: -5px;
+    right: -5px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 17px;
-    height: 17px;
-    margin-left: 4px;
+    width: 15px;
+    height: 15px;
+    margin: 0;
     border-radius: 999px;
     background: var(--success);
+    border: 1.5px solid #ffffff;
     color: #ffffff;
-    font-size: 0.65rem;
+    font-size: 0.56rem;
     font-weight: 900;
     flex-shrink: 0;
 }
