@@ -13,6 +13,7 @@
 
   const DEFAULT_STREAK_API_URL = 'https://script.google.com/macros/s/AKfycbxaceuculd0u8GXgITmQraUN8VguLha7-iF6PhGtQJwmP1rSO4pjfsAL_un_d7W3NoK/exec';
   const TEACHER_ADMIN_KEY = 'PTMN_VSTEP_2026';
+  const UNLOCK_PASSWORD = 'Iwillgiveyouanotherchance';
   const COURSE_CLASS_PREFIX = 'CĐ - ';
   const LS_URL_OVERRIDE_KEY = 'vstep_cd_streak_api_url_override';
   const LS_STREAK_CACHE_PREFIX = 'vstep_cd_streak_cache_';
@@ -646,12 +647,19 @@
           <span class="streak-lock-chip"><i class="fa-solid fa-fire"></i> Chuỗi cũ: ${oldStreak} ngày</span>
           <span class="streak-lock-chip"><i class="fa-regular fa-calendar-xmark"></i> Nghe gần nhất: ${escapeHtml(lastDate)}</span>
         </div>
+        <div style="margin-top:8px;display:flex;gap:6px;align-items:center;">
+          <input type="password" id="streak-unlock-password" class="streak-unlock-note-input" style="margin:0;flex:1;" autocomplete="off" spellcheck="false" placeholder="Nhập mật khẩu mở khóa từ Miss Nguyệt...">
+          <button type="button" class="btn-streak-request" id="btn-streak-pw-unlock" style="width:auto;white-space:nowrap;padding:9px 14px;background:linear-gradient(135deg,#10b981,#059669);">
+            <i class="fa-solid fa-key"></i> MỞ KHÓA
+          </button>
+        </div>
+        <div id="streak-pw-error" style="display:none;color:#dc2626;font-size:0.78rem;font-weight:700;margin-top:4px;"></div>
         ${alreadyRequested
           ? `<div class="streak-request-sent-badge">
                <i class="fa-solid fa-circle-check"></i>
                <span>Đã gửi yêu cầu mở khóa tới Miss Nguyệt! Hãy báo cô kiểm tra mục "Quản lý Chuỗi" rồi nhấn Kiểm tra lại bên dưới.</span>
              </div>`
-          : `<input type="text" id="streak-unlock-note" class="streak-unlock-note-input" maxlength="200" placeholder="Nhập lý do gửi cô Nguyệt (VD: Hôm qua em bận thi / bị ốm...)">`
+          : `<input type="text" id="streak-unlock-note" class="streak-unlock-note-input" maxlength="200" placeholder="Hoặc nhập lý do xin mở khóa gửi cô Nguyệt...">`
         }
         <div class="streak-lock-actions" style="margin-top:8px;">
           ${!alreadyRequested ? `
@@ -666,6 +674,61 @@
       `;
 
       box.style.display = 'block';
+
+      const pwInput = document.getElementById('streak-unlock-password');
+      const pwBtn = document.getElementById('btn-streak-pw-unlock');
+      const pwErr = document.getElementById('streak-pw-error');
+      const handlePasswordUnlock = async () => {
+        const entered = pwInput ? pwInput.value.trim() : '';
+        if (!entered) {
+          if (pwErr) { pwErr.textContent = 'Vui lòng nhập mật khẩu mở khóa.'; pwErr.style.display = 'block'; }
+          if (pwInput) pwInput.focus();
+          return;
+        }
+        if (entered.toLowerCase() !== UNLOCK_PASSWORD.toLowerCase()) {
+          if (pwErr) { pwErr.textContent = 'Mật khẩu mở khóa không đúng!'; pwErr.style.display = 'block'; }
+          if (pwInput) { pwInput.focus(); pwInput.select(); }
+          return;
+        }
+        if (pwErr) pwErr.style.display = 'none';
+        if (pwBtn) {
+          pwBtn.disabled = true;
+          pwBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ĐANG MỞ...';
+        }
+        const key = data.studentKey || makeStudentKey(name, prefixedClass);
+        const r = await callApi({
+          action: 'unlockStudent',
+          adminKey: TEACHER_ADMIN_KEY,
+          studentKey: key,
+          keepStreak: 'false'
+        });
+        if (r && r.ok) {
+          try { localStorage.removeItem(LS_STREAK_CACHE_PREFIX + key); } catch (e) {}
+          this.hideLockedLoginBox();
+          notify('🔓 Đã mở khóa thành công! Hãy cố gắng giữ chuỗi lần này nhé!');
+          const btnLogin = document.getElementById('btnLogin');
+          if (btnLogin) btnLogin.click();
+        } else {
+          if (pwBtn) {
+            pwBtn.disabled = false;
+            pwBtn.innerHTML = '<i class="fa-solid fa-key"></i> MỞ KHÓA';
+          }
+          if (pwErr) {
+            pwErr.textContent = 'Không mở khóa được lúc này. Vui lòng kiểm tra mạng hoặc báo Miss Nguyệt!';
+            pwErr.style.display = 'block';
+          }
+        }
+      };
+      if (pwBtn) pwBtn.addEventListener('click', handlePasswordUnlock);
+      if (pwInput) {
+        pwInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            handlePasswordUnlock();
+          }
+        });
+      }
 
       const reqBtn = document.getElementById('btn-streak-request-unlock');
       if (reqBtn) {
