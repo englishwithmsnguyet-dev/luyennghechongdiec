@@ -4,7 +4,7 @@
    ========================================================================== */
 
 :root {
-    --sidebar-width: 274px;
+    --sidebar-width: 296px;
     --bg-rose: #fdf2f6;
     --bg-mid: #fbf8fe;
     --bg-lavender: #f0effc;
@@ -152,8 +152,8 @@ body.dark-mode .sidebar-brand-text p {
 .sidebar-header .theme-toggle-btn {
     position: static;
     margin: 0;
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border-radius: 10px;
     flex-shrink: 0;
     display: inline-flex;
@@ -956,15 +956,15 @@ body.dark-mode .study-tab-badge {
 .sidebar-brand-identity {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
 }
 
 .sidebar-avatar-ring {
     position: relative;
-    width: 48px;
-    height: 48px;
-    padding: 2.5px;
+    width: 44px;
+    height: 44px;
+    padding: 2px;
     border-radius: 50%;
     background: linear-gradient(135deg, #6366f1, #818cf8);
     flex-shrink: 0;
@@ -1005,11 +1005,12 @@ body.dark-mode .sidebar-verified-badge {
 }
 
 .sidebar-brand-text h2 {
-    font-size: 1.15rem;
+    font-size: 1.08rem;
     font-weight: 800;
     color: #0f172a;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.25px;
     text-transform: uppercase;
+    white-space: nowrap;
     margin: 0;
     line-height: 1.18;
 }
@@ -1019,10 +1020,11 @@ body.dark-mode .sidebar-brand-text h2 {
 }
 
 .sidebar-brand-text p {
-    font-size: 0.68rem;
+    font-size: 0.61rem;
     font-weight: 800;
-    letter-spacing: 0.45px;
+    letter-spacing: 0.1px;
     text-transform: uppercase;
+    white-space: nowrap;
     margin: 3px 0 0;
     color: #4f46e5;
 }
