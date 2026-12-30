@@ -206,7 +206,7 @@
         node.childNodes.forEach((child) => walk(child, nextTags));
       }
     }
-    walk(rootNode, []);
+    rootNode.childNodes.forEach((child) => walk(child, []));
 
     const plainRaw = chars.map((c) => c.ch).join('');
     const plainNorm = plainRaw.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
