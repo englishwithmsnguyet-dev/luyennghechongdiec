@@ -1416,7 +1416,7 @@ function initHistoryEvents() {
 }
 
 // --- Login Logic ---
-const ALLOWED_CLASSES = ['ONB103', 'CB213', 'CB211', 'CB210', 'GV'];
+const ALLOWED_CLASSES = ['ONB103', 'CB213', 'CB211', 'CB210', 'B212', 'GV'];
 const VALID_PASSWORDS = ['STUDYHARD', 'PRACTICELISTENING'];
 const REQUIRED_PASSWORD = 'PRACTICELISTENING';
 const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe1aPeztsRKWBdl_fG_2HulMol6L9p0EDWPaxzKR69E5vHJcA/formResponse';
@@ -1481,6 +1481,30 @@ const CLASS_STUDENTS = {
         'Trần Thị Tiên Tiên',
         'Lê Kim Tuyền'
     ],
+    'B212': [
+        'Nguyễn Duy Hồng Anh',
+        'Nguyễn Ngọc Minh Anh',
+        'Nguyễn Lê Mỹ Hân',
+        'Nguyễn Hồng Minh Huy',
+        'Nguyễn Quốc Khải',
+        'Đoàn Nguyễn Đình Khang',
+        'Lê Nguyễn Gia Khánh',
+        'Nguyễn Hữu Khánh',
+        'Hồ Thị Ngọc Lan',
+        'Trần Thị Hồng Lỉnh',
+        'Võ Thị Triệu Minh',
+        'Hứa Đình Nghi',
+        'Võ Thị Bảo Ngọc',
+        'Lê Tiến Phát',
+        'Nguyễn Kim Tiền',
+        'Lê Thị Bảo Trân',
+        'Võ Thị Diễm Trinh',
+        'Nguyễn Tấn Trung',
+        'Nguyễn Tiến Trung',
+        'Trần Thị Ánh Tuyết',
+        'Đặng Nguyễn Khánh Uyên',
+        'Nguyễn Thị Chúc Yến'
+    ]
     };
 
 const AUTHORIZED_STUDENTS = [
@@ -1488,7 +1512,7 @@ const AUTHORIZED_STUDENTS = [
     ...CLASS_STUDENTS['CB213'],
     ...CLASS_STUDENTS['CB211'],
     ...CLASS_STUDENTS['CB210'],
-    ...CLASS_STUDENTS['B2']
+    ...CLASS_STUDENTS['B212']
 ];
 
 function normalizeName(str) {
@@ -1571,7 +1595,7 @@ function initLogin() {
     }
 
     const currentVnHour = getVietnamHour();
-    const isQuietHours = currentVnHour >= 22 || currentVnHour < 5;
+    const isQuietHours = currentVnHour >= 23 || currentVnHour < 5;
 
     if (studentNameInput) {
         studentNameInput.addEventListener('input', () => {
@@ -1634,15 +1658,15 @@ function initLogin() {
                 return;
             }
         } else {
-            // Giới hạn thời gian đăng nhập cho học viên: Không cho đăng nhập từ 22:00 đến 05:00 sáng (Giờ Việt Nam)
+            // Giới hạn thời gian đăng nhập cho học viên: Không cho đăng nhập từ 23:00 đến 05:00 sáng (Giờ Việt Nam)
             const vnH = getVietnamHour();
-            if (vnH >= 22 || vnH < 5) {
+            if (vnH >= 23 || vnH < 5) {
                 showLoginError('Miss Nguyệt đóng cửa tiễn khách rồi. Hãy ngủ sớm và quay lại sau 05:00 sáng nhé! 😴');
                 return;
             }
 
             if (!rawClassVal) {
-                showLoginError('Vui lòng nhập Lớp học (ONB103, CB213, CB211, CB210 hoặc B2).');
+                showLoginError('Vui lòng nhập Lớp học (ONB103, CB213, CB211, CB210 hoặc B212).');
                 if (studentClassInput) studentClassInput.focus();
                 return;
             }
@@ -1661,7 +1685,7 @@ function initLogin() {
             }
 
             if (!ALLOWED_CLASSES.includes(rawClassVal)) {
-                showLoginError('Hệ thống hiện chỉ mở cho học viên lớp ONB103, CB213, CB211, CB210 và B2!');
+                showLoginError('Hệ thống hiện chỉ mở cho học viên lớp ONB103, CB213, CB211, CB210 và B212!');
                 if (studentClassInput) studentClassInput.focus();
                 return;
             }
