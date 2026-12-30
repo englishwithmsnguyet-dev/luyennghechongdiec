@@ -1039,7 +1039,7 @@ body.dark-mode .sidebar-avatar-ring img {
 
 .sidebar-signature-footer {
     flex-shrink: 0;
-    padding: 10px 14px;
+    padding: 10px 14px 58px;
     border-top: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.72);
     text-align: center;
@@ -1131,9 +1131,21 @@ body.dark-mode .footer-brand {
     letter-spacing: 0.2px;
 }
 
+/* Move teacher LIVE & Quản Lý dock to bottom-right so it never covers the sidebar */
+#vsm-teacher-dock {
+    left: auto !important;
+    right: 18px !important;
+    bottom: 18px !important;
+    justify-content: flex-end !important;
+}
+
 @media (max-width: 800px) {
     .sidebar-signature-footer {
         display: none;
+    }
+    #vsm-teacher-dock {
+        right: 12px !important;
+        bottom: 12px !important;
     }
 }
 
