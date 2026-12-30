@@ -461,6 +461,7 @@ function loadDay(dayId) {
         if (timerBar) timerBar.classList.add('hidden');
         if (warningBox) warningBox.classList.add('hidden');
         renderGardenPage();
+        if (window.DictationMode) window.DictationMode.mount('garden');
         return;
     }
 
@@ -472,6 +473,7 @@ function loadDay(dayId) {
         if (quoteCard) quoteCard.style.display = 'block';
         if (warningBox) warningBox.classList.add('hidden');
         renderHomePage();
+        if (window.DictationMode) window.DictationMode.mount('home');
         return;
     } else {
         if (quoteCard) quoteCard.style.display = 'none';
@@ -643,6 +645,9 @@ function loadDay(dayId) {
     
     // Load saved state
     loadState();
+
+    // Attach clickable transcript & dictation mode when timestamps exist (DAY 01 prototype)
+    if (window.DictationMode) window.DictationMode.mount(dayId);
 }
 
 function formatTranscript(text) {
