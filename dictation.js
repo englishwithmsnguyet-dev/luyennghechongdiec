@@ -199,6 +199,10 @@
         }
       } else if (node.nodeType === 1) {
         const name = node.tagName.toLowerCase();
+        if (name === 'br') {
+          chars.push({ ch: '\n', tags: [], isBr: true });
+          return;
+        }
         const attrs = Array.from(node.attributes).map((a) => `${a.name}="${escapeHtml(a.value)}"`).join(' ');
         const open = attrs ? `<${name} ${attrs}>` : `<${name}>`;
         const close = `</${name}>`;
@@ -229,6 +233,12 @@
       let openTags = [];
       for (let i = lo; i < hi; i++) {
         const c = chars[i];
+        if (c.isBr) {
+          for (let k = openTags.length - 1; k >= 0; k--) out += openTags[k].close;
+          openTags = [];
+          out += '<br>';
+          continue;
+        }
         let common = 0;
         while (common < openTags.length && common < c.tags.length && openTags[common].open === c.tags[common].open) {
           common++;
@@ -247,48 +257,61 @@
     ranges.forEach((r) => {
       if (r.startIdx > pos) html += emitSlice(pos, r.startIdx);
       const inner = emitSlice(r.startIdx, r.endIdx);
-      html += `<span class="transcript-sentence" role="button" tabindex="0" data-audio="${escapeHtml(audioSrc)}" data-start="${r.s.start}" data-end="${r.s.end}" title="Nhấn để nghe câu này">${inner}</span>`;
+      const src = r.s.audioSrc || audioSrc;
+      html += `<span class="transcript-sentence" role="button" tabindex="0" data-audio="${escapeHtml(src)}" data-start="${r.s.start}" data-end="${r.s.end}" title="Nhấn để nghe câu này">${inner}</span>`;
       pos = r.endIdx;
     });
     if (pos < chars.length) html += emitSlice(pos, chars.length);
     return html;
   }
 
+  function bindSentenceClicks(container) {
+    if (!container) return;
+    container.querySelectorAll('.transcript-sentence').forEach((el) => {
+      const trigger = () => playSegment(el.dataset.audio, parseFloat(el.dataset.start), parseFloat(el.dataset.end), el);
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        trigger();
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          trigger();
+        }
+      });
+    });
+  }
+
   function enhanceExplanationTranscripts(dayId, entry) {
     const byQ = new Map();
+    const byP = new Map();
     entry.sentences.forEach((s) => {
-      if (!byQ.has(s.qId)) byQ.set(s.qId, []);
-      byQ.get(s.qId).push(s);
+      if (s.qId != null) {
+        if (!byQ.has(s.qId)) byQ.set(s.qId, []);
+        byQ.get(s.qId).push(s);
+      }
+      if (s.pIdx != null) {
+        if (!byP.has(s.pIdx)) byP.set(s.pIdx, []);
+        byP.get(s.pIdx).push(s);
+      }
     });
 
+    // Enhance per-question explanations (DAY 01-03, 10-12, 19-21, and sliced segments)
     byQ.forEach((sents, qId) => {
       const box = document.querySelector(`#exp-content-${qId} .transcript-box.text-en`);
       if (!box || box.dataset.dictEnhanced === '1') return;
       box.innerHTML = wrapTranscriptHtml(box.innerHTML, sents, entry.audioSrc);
       box.dataset.dictEnhanced = '1';
+      bindSentenceClicks(box);
+    });
 
-      // Note if audio has extra spoken lines not in curated data.js transcript
-      const extraCount = sents.filter((s) => s.extra).length;
-      if (extraCount > 0) {
-        const note = document.createElement('div');
-        note.className = 'transcript-extra-note';
-        note.textContent = `Audio gốc còn ${extraCount} câu nối tiếp — mở mục "Nghe chép chính tả" ở đầu bài để luyện đủ câu.`;
-        box.insertAdjacentElement('afterend', note);
-      }
-
-      box.querySelectorAll('.transcript-sentence').forEach((el) => {
-        const trigger = () => playSegment(el.dataset.audio, parseFloat(el.dataset.start), parseFloat(el.dataset.end), el);
-        el.addEventListener('click', (e) => {
-          e.stopPropagation();
-          trigger();
-        });
-        el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            trigger();
-          }
-        });
-      });
+    // Enhance FULL TRANSCRIPT boxes for Part 2/3 conversations/talks (DAY 04-09, 13-18)
+    byP.forEach((sents, pIdx) => {
+      const box = document.querySelector(`#full-trans-practice-${pIdx} .transcript-en`);
+      if (!box || box.dataset.dictEnhanced === '1') return;
+      box.innerHTML = wrapTranscriptHtml(box.innerHTML, sents, entry.audioSrc);
+      box.dataset.dictEnhanced = '1';
+      bindSentenceClicks(box);
     });
   }
 
@@ -450,8 +473,12 @@
     const quizContainer = document.getElementById('quiz-container');
     if (!quizContainer) return;
 
-    const qIds = Array.from(new Set(entry.sentences.map((s) => s.qId)));
+    const getGroup = (s) => s.group || (s.qId != null ? `Q${s.qId}` : `P${(s.pIdx || 0) + 1}`);
+    const groups = Array.from(new Set(entry.sentences.map(getGroup)));
     const getDoneSet = (mode = currentMode === 'cloze' ? 'cloze' : 'full') => loadDoneSet(dayId, mode);
+    const getAudioSrc = (s) => s.audioSrc || entry.audioSrc;
+    const uniqueAudios = Array.from(new Set(entry.sentences.map(getAudioSrc).filter(Boolean)));
+    const predecodeAll = () => uniqueAudios.forEach((u) => predecodeAudio(u));
 
     quizContainer.dataset.studyMode = currentMode;
 
@@ -478,7 +505,7 @@
       <div class="dictation-body" id="dictation-body">
         <div class="dictation-tabs" id="dictation-tabs">
           <button type="button" class="dict-tab ${currentDayFilter === 'all' ? 'active' : ''}" data-q="all">Tất cả</button>
-          ${qIds.map((qId) => `<button type="button" class="dict-tab ${String(currentDayFilter) === String(qId) ? 'active' : ''}" data-q="${qId}">Q${qId}</button>`).join('')}
+          ${groups.map((g) => `<button type="button" class="dict-tab ${String(currentDayFilter) === String(g) ? 'active' : ''}" data-q="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join('')}
         </div>
         <div class="dictation-list" id="dictation-list"></div>
       </div>
@@ -500,9 +527,10 @@
       updatePill();
       const items = entry.sentences
         .map((s, idx) => ({ s, idx }))
-        .filter(({ s }) => currentDayFilter === 'all' || String(s.qId) === String(currentDayFilter));
+        .filter(({ s }) => currentDayFilter === 'all' || String(getGroup(s)) === String(currentDayFilter));
 
       listEl.innerHTML = items.map(({ s, idx }) => {
+        const src = getAudioSrc(s);
         let inputBlock = '<textarea class="dict-input" rows="2" placeholder="Gõ lại những gì bạn nghe được..." spellcheck="false"></textarea>';
         if (currentMode === 'cloze') {
           const parts = buildClozeParts(s.text);
@@ -516,10 +544,10 @@
         return `
           <div class="dict-card ${doneSet.has(idx) ? 'is-done' : ''}" data-idx="${idx}">
             <div class="dict-card-top">
-              <span class="dict-num">Câu ${idx + 1} · Q${s.qId}</span>
+              <span class="dict-num">Câu ${idx + 1} · ${escapeHtml(getGroup(s))}</span>
               <span class="dict-time">${formatMMSS(s.start)} – ${formatMMSS(s.end)}</span>
               ${s.extra ? '<span class="dict-extra-badge" title="Câu có trong file MP3 nhưng bản rút gọn cũ chưa liệt kê">Audio+</span>' : ''}
-              <button type="button" class="dict-play-btn" data-audio="${escapeHtml(entry.audioSrc)}" data-start="${s.start}" data-end="${s.end}">
+              <button type="button" class="dict-play-btn" data-audio="${escapeHtml(src)}" data-start="${s.start}" data-end="${s.end}">
                 <i class="fa-solid fa-play"></i> <span class="dict-play-label">Nghe câu</span>
               </button>
             </div>
@@ -542,7 +570,7 @@
         let hintStep = 0;
 
         playBtn.addEventListener('click', () => {
-          playSegment(entry.audioSrc, sent.start, sent.end, playBtn);
+          playSegment(getAudioSrc(sent), sent.start, sent.end, playBtn);
         });
 
         if (currentMode === 'cloze') {
@@ -658,14 +686,14 @@
         rootEl.querySelectorAll('.study-mode-tab').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         if (nextMode !== 'quiz') {
-          predecodeAudio(entry.audioSrc);
+          predecodeAll();
           renderList();
         }
       });
     });
 
     if (currentMode !== 'quiz') {
-      predecodeAudio(entry.audioSrc);
+      predecodeAll();
       renderList();
     }
 
