@@ -423,15 +423,15 @@
           <i class="fa-solid fa-list-check"></i>
           <span>Làm bài nghe</span>
         </button>
-        <button type="button" class="study-mode-tab ${currentMode === 'dictation' ? 'active' : ''}" data-study-tab="dictation" role="tab">
-          <i class="fa-solid fa-keyboard"></i>
-          <span>Chép chính tả</span>
-          <span class="study-tab-badge" id="tab-badge-dict">${getDoneSet('full').size}/${entry.sentences.length}</span>
-        </button>
         <button type="button" class="study-mode-tab ${currentMode === 'cloze' ? 'active' : ''}" data-study-tab="cloze" role="tab">
           <i class="fa-solid fa-highlighter"></i>
           <span>Điền chỗ trống</span>
           <span class="study-tab-badge" id="tab-badge-cloze">${getDoneSet('cloze').size}/${entry.sentences.length}</span>
+        </button>
+        <button type="button" class="study-mode-tab ${currentMode === 'dictation' ? 'active' : ''}" data-study-tab="dictation" role="tab">
+          <i class="fa-solid fa-keyboard"></i>
+          <span>Chép chính tả</span>
+          <span class="study-tab-badge" id="tab-badge-dict">${getDoneSet('full').size}/${entry.sentences.length}</span>
         </button>
       </div>
       <div class="dictation-body" id="dictation-body">
