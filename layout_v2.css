@@ -569,6 +569,71 @@ body.dark-mode .audio-warning strong {
     padding: 2px 0 !important;
 }
 
+.listening-studio-card .timer-pill-submitted {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: #1c6449;
+}
+
+.listening-studio-card .timer-pill-submitted strong {
+    color: #0f3d2c;
+    font-weight: 800;
+}
+
+.listening-studio-card .timer-pill-exercise {
+    background: var(--indigo-soft);
+    border-color: #d3d6ea;
+    color: #3f3d85;
+}
+
+.listening-studio-card .timer-pill-exercise i {
+    color: var(--indigo);
+}
+
+.listening-studio-card .timer-pill-exercise strong {
+    color: var(--text-main);
+    font-weight: 800;
+}
+
+.listening-studio-card .timer-pill-audio {
+    background: var(--rose-soft);
+    border-color: var(--red-border);
+    color: #8f3356;
+}
+
+.listening-studio-card .timer-pill-audio i {
+    color: var(--rose);
+}
+
+.listening-studio-card .timer-pill-audio strong {
+    color: #6b213d;
+    font-weight: 800;
+}
+
+body.dark-mode .listening-studio-card .timer-pill-submitted {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(110, 231, 183, 0.35);
+    color: #6ee7b7;
+}
+
+body.dark-mode .listening-studio-card .timer-pill-submitted strong,
+body.dark-mode .listening-studio-card .timer-pill-exercise strong,
+body.dark-mode .listening-studio-card .timer-pill-audio strong {
+    color: #ffffff;
+}
+
+body.dark-mode .listening-studio-card .timer-pill-exercise {
+    background: rgba(139, 137, 230, 0.16);
+    border-color: rgba(139, 137, 230, 0.35);
+    color: #d6d5fc;
+}
+
+body.dark-mode .listening-studio-card .timer-pill-audio {
+    background: rgba(223, 127, 160, 0.16);
+    border-color: rgba(243, 196, 206, 0.35);
+    color: #f9c7d8;
+}
+
 .listening-studio-card .audio-container {
     margin: 0;
 }
